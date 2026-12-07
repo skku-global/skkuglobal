@@ -1,4 +1,7 @@
-const NEEDS = ["Website", "SEO", "Ads video", "Flyer", "Something else"];
+import process from "node:process";
+import { inquiryNeeds } from "../src/lib/inquiry.js";
+
+const NEEDS = [...inquiryNeeds, "Website", "Ads video"];
 const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const line = (s, n) => String(s ?? "").replace(/[\r\n]+/g, " ").trim().slice(0, n);
@@ -22,12 +25,11 @@ async function mail(key, payload) {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
     body: JSON.stringify(payload),
-  });
+  }).catch(() => null);
+  if (!r) return { ok: false, status: 502, message: "Email provider unreachable" };
   if (r.ok) return { ok: true };
-  let message = "";
-  try {
-    message = (await r.json()).message || "";
-  } catch {}
+  const data = await r.json().catch(() => null);
+  const message = data?.message || "";
   console.error("resend", r.status, message);
   return { ok: false, status: r.status, message };
 }
@@ -37,12 +39,12 @@ const firstName = (n) => (/^[\p{L}\p{M}][\p{L}\p{M}' .-]{0,59}$/u.test(n) ? n.sp
 function replyHtml(first, needs) {
   return (
     `<!doctype html><html><body style="margin:0;background:#F4F2EC;font-family:Arial,Helvetica,sans-serif;color:#0E0E0C">` +
-    `<div style="display:none;max-height:0;overflow:hidden">Thanks for reaching out. We reply within 24 hours.</div>` +
+    `<div style="display:none;max-height:0;overflow:hidden">Thanks for reaching out. We aim to reply within one business day.</div>` +
     `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px">` +
     `<table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%">` +
     `<tr><td style="font-size:22px;font-weight:bold;padding-bottom:24px">SKKU<span style="color:#8DBF1E">.</span></td></tr>` +
     `<tr><td style="font-size:30px;line-height:1.1;font-weight:bold;padding-bottom:16px">We've got your message.</td></tr>` +
-    `<tr><td style="font-size:16px;line-height:1.6;padding-bottom:16px">Hi ${esc(first)},<br><br>Thanks for telling us what you need. It has reached our team, and we will get back to you shortly, usually within 24 hours.</td></tr>` +
+    `<tr><td style="font-size:16px;line-height:1.6;padding-bottom:16px">Hi ${esc(first)},<br><br>Thanks for telling us what you need. It has reached our team, and we will get back to you shortly, usually within one business day.</td></tr>` +
     `<tr><td style="font-size:15px;line-height:1.6;padding:16px;background:#E4E2DC">You asked about: <b>${esc(needs.join(", "))}</b></td></tr>` +
     `<tr><td style="font-size:15px;line-height:1.6;padding-top:16px;color:#5E5E58">Want to add something? Just reply to this email.</td></tr>` +
     `<tr><td style="font-size:13px;color:#6B6B66;padding-top:32px">SKKU Global Technologies Limited &middot; skkuglobal.com</td></tr>` +
@@ -51,7 +53,7 @@ function replyHtml(first, needs) {
 }
 
 const replyText = (first, needs) =>
-  `Hi ${first},\n\nThanks for telling us what you need. It has reached our team, and we will get back to you shortly, usually within 24 hours.\n\nYou asked about: ${needs.join(", ")}\n\nWant to add something? Just reply to this email.\n\nSKKU Global Technologies Limited\nhttps://skkuglobal.com\n`;
+  `Hi ${first},\n\nThanks for telling us what you need. It has reached our team, and we will get back to you shortly, usually within one business day.\n\nYou asked about: ${needs.join(", ")}\n\nWant to add something? Just reply to this email.\n\nSKKU Global Technologies Limited\nhttps://skkuglobal.com\n`;
 
 export default async function handler(req, res) {
   if (req.method !== "POST") return fail(res, 405, "method");
@@ -88,9 +90,10 @@ export default async function handler(req, res) {
   });
   if (!sent.ok) return fail(res, 502, `resend ${sent.status}: ${sent.message}`);
 
+  let confirmationSent = false;
   if (process.env.AUTOREPLY !== "0" && isEmail(contact)) {
     const first = firstName(name);
-    await mail(key, {
+    const confirmation = await mail(key, {
       from,
       to: [contact],
       reply_to: to,
@@ -99,6 +102,7 @@ export default async function handler(req, res) {
       text: replyText(first, needs),
       headers: { "Auto-Submitted": "auto-replied", "X-Auto-Response-Suppress": "All" },
     });
+    confirmationSent = confirmation.ok;
   }
-  return res.status(200).json({ ok: true });
+  return res.status(200).json({ ok: true, confirmationSent });
 }

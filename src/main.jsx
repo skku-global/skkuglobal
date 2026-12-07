@@ -1,14 +1,10 @@
 import { StrictMode } from 'react'
-import { hydrateRoot } from 'react-dom/client'
+import { createRoot, hydrateRoot } from 'react-dom/client'
 import App from './App.jsx'
 
-// hydrateRoot, not createRoot: scripts/prerender.mjs has already written the
-// markup for this route into #root at build time. Hydrating attaches React to
-// that DOM instead of throwing it away and repainting, which is what keeps the
-// prerendered content visible during load.
-hydrateRoot(
-  document.getElementById('root'),
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)
+const root = document.getElementById('root')
+const app = <StrictMode><App /></StrictMode>
+
+// The production build prerenders each page. Vite development starts with an empty root.
+if (import.meta.env.DEV) createRoot(root).render(app)
+else hydrateRoot(root, app)

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import Seo from '../components/Seo'
-import { CONTACT_EMAIL, LEGAL_NAME, PHONE_CALLABLE_DISPLAY } from '../seo/siteMeta.js'
+import { CAC_REGISTRATION, CONTACT_EMAIL, LEGAL_NAME, PHONE_CALLABLE, PHONE_CALLABLE_DISPLAY } from '../seo/siteMeta.js'
 import './Legal.css'
 
 export default function Privacy() {
@@ -24,13 +24,13 @@ export default function Privacy() {
         <div className="legal-prose-shell">
           <div className="legal-meta-badge">
             <span className="legal-meta-dot" />
-            <span>Last updated: 3 October 2026 · Data Controller: {LEGAL_NAME}</span>
+            <span>Last updated: 3 October 2026 · Data Controller: {CAC_REGISTRATION}</span>
           </div>
 
           <h2>Who we are</h2>
           <p>
-            {LEGAL_NAME} (&ldquo;SKKU Global&rdquo;, &ldquo;we&rdquo;) is an engineering and technology company registered in Nigeria (SKKU GLOBAL TECHNOLOGIES LIMITED • REGISTERED IN NIGERIA). Direct data inquiries may be routed to{' '}
-            <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> or WhatsApp / phone at {PHONE_CALLABLE_DISPLAY}.
+            {LEGAL_NAME} (&ldquo;SKKU Global&rdquo;, &ldquo;we&rdquo;) is an engineering and technology company registered with Nigeria’s Corporate Affairs Commission. Direct data inquiries may be routed to{' '}
+            <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> or by phone at <a href={`tel:${PHONE_CALLABLE}`}>{PHONE_CALLABLE_DISPLAY}</a>.
           </p>
 
           <h2>What the consultation studio collects</h2>
@@ -40,7 +40,7 @@ export default function Privacy() {
           <ul>
             <li><strong>Your Name or Organization Name</strong> &mdash; to address you professionally in technical correspondence.</li>
             <li><strong>Your Email Address or Phone</strong> &mdash; to deliver project proposals and architecture milestones.</li>
-            <li><strong>Project Objective & Budget Range</strong> &mdash; to route the project to founder engineering and schedule delivery.</li>
+            <li><strong>Service and Deadline</strong> &mdash; to understand your project and assess availability.</li>
             <li><strong>Project Brief / Message</strong> &mdash; your specific feature requirements, friction points, or design goals.</li>
           </ul>
           <p>

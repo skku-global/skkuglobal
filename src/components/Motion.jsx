@@ -10,6 +10,21 @@ export default function Motion() {
     setupGsap();
     const reduce = prefersReduced();
 
+    if (pathname === "/") {
+      if (reduce) return;
+      const home = gsap.context(() => {
+        gsap.utils.toArray("[data-home-reveal]").forEach((section) => {
+          gsap.from(section, {
+            opacity: 0,
+            duration: 0.4,
+            ease: "power1.out",
+            scrollTrigger: { trigger: section, start: "top 93%", once: true },
+          });
+        });
+      });
+      return () => home.revert();
+    }
+
     const ctx = gsap.context(() => {
       gsap.utils.toArray("[data-reveal]").forEach((el) => {
         gsap.from(el, {

@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import Seo from "../components/Seo";
+import { CAC_REGISTRATION } from "../seo/siteMeta.js";
 
 export default function About() {
   return (
@@ -7,14 +8,15 @@ export default function About() {
       <Seo route="/about" />
       <section className="wrap hero">
         <p className="eyebrow">About</p>
-        <h1 className="display-l">We exist so technology stops being your problem.</h1>
+        <h1 className="display-l">A technology company based in Ibadan.</h1>
+        <p className="muted cs-note">{CAC_REGISTRATION}</p>
       </section>
 
       <section className="wrap section">
         <div className="cs-block" data-reveal>
           <p className="eyebrow">Founder</p>
           <p className="cs-text">
-            Founded by Abdulkabir Ajiboye, SKKU Global exists to cut through software jargon and deliver clean, high-performance web platforms and security audits that founders actually rely on.
+            Founded by Abdulkabir Ajiboye, SKKU Global builds corporate websites and custom web applications and provides security audits for businesses in Nigeria and abroad.
           </p>
         </div>
       </section>
@@ -31,8 +33,8 @@ export default function About() {
       </section>
 
       <section className="wrap section closing">
-        <h2 className="display-l">Got a<br />problem?</h2>
-        <Link to="/contact" className="btn">Tell us your problem <span aria-hidden="true">→</span></Link>
+        <h2 className="display-l">Planning a project?</h2>
+        <Link to="/contact" className="btn">Discuss your project <span aria-hidden="true">→</span></Link>
       </section>
     </>
   );

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { setupGsap, gsap, prefersReduced } from "../lib/gsap";
 
@@ -20,23 +20,25 @@ const RIGHT_ITEMS = [
   ["Contact", "/contact"],
 ];
 
+function subscribeToScroll(notify) {
+  window.addEventListener("scroll", notify, { passive: true });
+  return () => window.removeEventListener("scroll", notify);
+}
+
 export default function Menu() {
   const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+  const scrolled = useSyncExternalStore(subscribeToScroll, () => window.scrollY > 20, () => false);
   const curtain = useRef(null);
   const btn = useRef(null);
   const tl = useRef(null);
   const location = useLocation();
   const pathname = location?.pathname || "/";
+  const [menuPath, setMenuPath] = useState(pathname);
 
-  // Scroll detection for sticky header frosted glass styling
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
-    };
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  if (menuPath !== pathname) {
+    setMenuPath(pathname);
+    setOpen(false);
+  }
 
   // Close curtain automatically if window is resized to big screen
   useEffect(() => {
@@ -106,10 +108,6 @@ export default function Menu() {
   }, [open]);
 
   useEffect(() => {
-    setOpen(false);
-  }, [pathname]);
-
-  useEffect(() => {
     if (open === false) return;
     const onKey = (e) => {
       if (e.key === "Escape") {
@@ -125,7 +123,7 @@ export default function Menu() {
 
   return (
     <>
-      <header className={`bar ${scrolled ? "is-scrolled" : ""}`} data-open={open}>
+      <header className={`bar${pathname === "/" ? " home-bar" : ""}${scrolled ? " is-scrolled" : ""}`} data-open={open}>
         {/* Left Wing: Desktop Nav Links */}
         <div className="bar-left">
           <nav className="desktop-nav" aria-label="Main Navigation Left">
@@ -169,7 +167,7 @@ export default function Menu() {
           </nav>
 
           <Link to="/contact" className="nav-cta-btn">
-            Tell us your problem <span aria-hidden="true">→</span>
+            Discuss your project <span aria-hidden="true">→</span>
           </Link>
 
           {/* Small Device Dropdown Menu Button */}
@@ -207,7 +205,7 @@ export default function Menu() {
           </ul>
         </nav>
         <div className="seam" data-seam />
-        <p className="curtain-foot">Websites, SEO, ads video and flyers.</p>
+        <p className="curtain-foot">Corporate websites and custom software.</p>
       </div>
     </>
   );

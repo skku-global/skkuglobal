@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { site } from "../lib/site";
 
-const NEEDS = ["Website", "SEO", "Ads video", "Flyer", "Something else"];
+import { inquiryNeeds } from "../lib/inquiry.js";
 const TITLES = ["What do you need?", "Tell us about it.", "How do we reach you?"];
 const LAST = 2;
 
@@ -11,6 +11,7 @@ export default function ContactForm() {
   const [v, setV] = useState({ details: "", deadline: "", name: "", contact: "", company: "" });
   const [status, setStatus] = useState("idle");
   const [err, setErr] = useState("");
+  const [confirmationSent, setConfirmationSent] = useState(false);
   const head = useRef(null);
   const mounted = useRef(false);
 
@@ -35,11 +36,12 @@ export default function ContactForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ needs, ...v }),
       });
-      if (!r.ok) {
-        const j = await r.json().catch(() => ({}));
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.ok) {
         setErr(j.reason || "");
         throw new Error(String(r.status));
       }
+      setConfirmationSent(j.confirmationSent === true);
       setStatus("sent");
     } catch {
       setStatus("error");
@@ -60,8 +62,8 @@ export default function ContactForm() {
       <div className="form" role="status">
         <p className="display-m" ref={head} tabIndex={-1}>Got it.</p>
         <p className="muted">
-          We reply {site.reply}.
-          {/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.contact.trim()) ? " A confirmation is on its way to your inbox." : ""}
+          We aim to reply {site.reply}.
+          {confirmationSent ? " A confirmation is on its way to your inbox." : ""}
         </p>
       </div>
     );
@@ -70,7 +72,7 @@ export default function ContactForm() {
   if (status === "error") {
     return (
       <div className="form" role="alert">
-        <p className="display-m" ref={head} tabIndex={-1}>That didn't send.</p>
+        <p className="display-m" ref={head} tabIndex={-1}>Your enquiry could not be sent.</p>
         <p className="muted">Use one of these instead. Your message is already filled in.</p>
         {err ? <p className="muted">{err}</p> : null}
         <div className="form-nav">
@@ -105,7 +107,7 @@ export default function ContactForm() {
 
       {step === 0 && (
         <div className="chips" role="group" aria-label="What do you need?">
-          {NEEDS.map((n) => (
+          {inquiryNeeds.map((n) => (
             <button type="button" key={n} className="chip" aria-pressed={needs.includes(n)} onClick={() => toggle(n)}>
               {n}
             </button>
@@ -147,7 +149,7 @@ export default function ContactForm() {
           <button type="button" className="back" onClick={() => setStep(step - 1)}>Back</button>
         )}
         <button type="submit" className="btn" disabled={status === "sending"}>
-          {step < LAST ? "Next" : status === "sending" ? "Sending..." : "Send it"} <span aria-hidden="true">→</span>
+          {step < LAST ? "Next" : status === "sending" ? "Sending..." : "Send enquiry"} <span aria-hidden="true">→</span>
         </button>
       </div>
     </form>

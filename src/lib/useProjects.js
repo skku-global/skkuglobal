@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { projects as local } from './projects'
+import { featuredProject, projects as local } from './projects'
 export function useProjects() {
   const [remote, setRemote] = useState([])
   useEffect(() => {
@@ -10,6 +10,8 @@ export function useProjects() {
       .catch(() => {})
     return () => c.abort()
   }, [])
-  const slugs = new Set(remote.map(p => p.slug))
-  return { projects: [...remote, ...local.filter(p => !slugs.has(p.slug))] }
+  const otherRemote = remote.filter(p => p.slug !== featuredProject.slug)
+  const remoteSlugs = new Set(otherRemote.map(p => p.slug))
+  const otherLocal = local.filter(p => p.slug !== featuredProject.slug && !remoteSlugs.has(p.slug))
+  return { projects: [featuredProject, ...otherRemote, ...otherLocal] }
 }

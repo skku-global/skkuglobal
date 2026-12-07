@@ -7,15 +7,17 @@
  * and the tags React renders at runtime can never drift apart. Change a title
  * or a phone number here and both follow.
  */
-import { faqs } from '../data/faqs.js'
 import { projects } from '../lib/projects.js'
 
 export const ORIGIN = 'https://skkuglobal.com'
 
 export const SITE_NAME = 'SKKU Global'
 export const LEGAL_NAME = 'SKKU Global Technologies Limited'
+export const CAC_RC_NUMBER = '10026881'
+export const CAC_REGISTRATION = `${LEGAL_NAME} — CAC Registered (RC: ${CAC_RC_NUMBER})`
 
 export const CONTACT_EMAIL = 'admin@skkuglobal.com'
+export const CONTACT_ADDRESS = 'Akintola Axis (Near Foodies), Onireke / Mokola, Ibadan, Oyo State, Nigeria'
 
 /**
  * One number, two formats.
@@ -79,25 +81,25 @@ const OG_IMAGE = `${ORIGIN}/og-image.png?v=4`
 export const ROUTES = [
   {
     path: '/',
-    title: 'SKKU Global — Websites, SEO, Ads Video & Flyers',
+    title: 'Websites, Web Apps, Mobile Apps & E-Commerce in Ibadan, Nigeria | SKKU Global',
     description:
-      'Fast websites, SEO that brings customers from anywhere, plus ads videos and flyers for WhatsApp and Meta ads. CAC-registered in Nigeria, working worldwide.',
+      'SKKU Global designs and builds websites, web apps, mobile apps and e-commerce platforms in Ibadan, Nigeria, from first idea to launch and support.',
     breadcrumb: 'Enterprise Web & Security',
     priority: '1.0',
   },
   {
     path: '/services',
-    title: 'Services — Websites, SEO, Ads Video & Flyers | SKKU Global',
+    title: 'Services — Websites, Software & Digital Services | SKKU Global',
     description:
-      'Websites, SEO, ads video and flyers, plus web apps and security audits. One team that untangles your business, from first call to launch.',
+      'Explore corporate website development, web applications, security audits, SEO, ad videos and flyer design.',
     breadcrumb: 'Capabilities & Services',
     priority: '0.9',
   },
   {
     path: '/work',
-    title: 'Work — Case Studies, Ads Video & Flyers | SKKU Global',
+    title: 'Work — Case Studies & Campaign Creative | SKKU Global',
     description:
-      'Case studies from SecuScan, Luxe Hair Co, CarBreezy, JuniCash and ScamCheck, plus our ads videos and flyers.',
+      'See the Eleven B Site Sense, CarBreezy and Luxe Hair Co case studies, plus our other projects, ads videos and flyers.',
     breadcrumb: 'Production Case Studies',
     priority: '0.9',
   },
@@ -111,9 +113,9 @@ export const ROUTES = [
   },
   {
     path: '/contact',
-    title: 'Contact — Tell Us Your Problem | SKKU Global',
+    title: 'Contact — Discuss Your Project | SKKU Global',
     description:
-      'Tell us what you need: a website, SEO, an ads video or a flyer. We reply within 24 hours.',
+      'Contact SKKU Global in Ibadan about a corporate website, custom software or digital services. We aim to reply within one business day.',
     breadcrumb: 'Contact Studio',
     priority: '0.8',
   },
@@ -170,8 +172,14 @@ const organizationNode = () => ({
   telephone: PHONE_CALLABLE,
   description:
     'Technology company delivering custom full-stack web applications, SecuScan automated vulnerability audits, e-commerce systems and enterprise digital defense.',
-  // No PostalAddress: this is an online-worldwide operation with no premises
-  // clients visit. areaServed carries the geography instead.
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: CONTACT_ADDRESS.split(', Ibadan')[0],
+    addressLocality: 'Ibadan',
+    addressRegion: 'Oyo State',
+    addressCountry: 'NG',
+  },
+  identifier: { '@type': 'PropertyValue', propertyID: 'CAC RC', value: CAC_RC_NUMBER },
   areaServed: AREA_SERVED,
   knowsAbout: [
     'Web application development',
@@ -304,17 +312,6 @@ export const jsonLdFor = (path) => {
   }
   if (meta.path === '/services') {
     graph.push(...serviceNodes())
-    if (faqs.length) {
-      graph.push({
-        '@type': 'FAQPage',
-        '@id': `${ORIGIN}/services#faq`,
-        mainEntity: faqs.map((f) => ({
-          '@type': 'Question',
-          name: f.q,
-          acceptedAnswer: { '@type': 'Answer', text: f.a },
-        })),
-      })
-    }
   }
   if (meta.path === '/work' && projects.length) {
     graph.push({
