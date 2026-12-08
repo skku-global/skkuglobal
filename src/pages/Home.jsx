@@ -39,8 +39,8 @@ const steps = [
 ];
 
 const faq = [
-  ["How long does a project take?", "It depends on the scope and how quickly content and feedback are ready. We agree on the schedule before work begins.", "TODO: Add typical project timelines."],
-  ["How much does it cost?", "We quote after we understand what you need. The scope and any ongoing costs are included in the proposal.", "TODO: Add pricing or starting ranges."],
+  ["How long does a project take?", "Most business websites take 2–4 weeks. E-commerce stores and booking systems take 4–8 weeks. Custom web and mobile apps are planned after a short discovery call, and we agree the timeline in writing before we start."],
+  ["How much does it cost?", "Every project is different, so we give you a fixed quote after a short discovery call. Payment is split into milestones, so you only pay as work is delivered. No hidden costs."],
   ["Can we update the site ourselves?", "Yes, if you need to edit the site, we can include an editor and show your team how to use it at handover."],
   ["What happens after launch?", "We hand over the project and agree on any ongoing support, updates or maintenance you need."],
   ["Do you work outside Ibadan?", "Yes. We can plan, review and deliver projects remotely for clients outside Ibadan."],
@@ -104,7 +104,7 @@ export default function Home() {
             </li>
           ))}
         </ul>
-        <a className="link see-all" href="#contact">Discuss your project <span aria-hidden="true">→</span></a>
+        <Link to="/contact" className="link see-all">Discuss your project <span aria-hidden="true">→</span></Link>
       </section>
 
       <section className="wrap section home-section" data-home-reveal>
@@ -128,11 +128,10 @@ export default function Home() {
       <section className="wrap section home-section" data-home-reveal>
         <h2 className="display-m">Frequently asked questions</h2>
         <div className="home-faq">
-          {faq.map(([question, answer, todo]) => (
+          {faq.map(([question, answer]) => (
             <details key={question} name="home-faq">
               <summary>{question}</summary>
               <p className="muted">{answer}</p>
-              {todo && <p className="home-faq-todo">{todo}</p>}
             </details>
           ))}
         </div>

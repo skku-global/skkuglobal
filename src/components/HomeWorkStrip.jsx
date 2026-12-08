@@ -3,11 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { projects } from "../lib/projects";
 
-const selectedWork = [
-  ["eleven-b-site-sense", "/work/elevenb-desktop.webp"],
-  ["luxehair", "/work/work-luxehair-hero.webp"],
-  ["carbreezy", "/work/carbreezy-showcase.webp"],
-].map(([slug, screenshot]) => ({ ...projects.find((project) => project.slug === slug), screenshot }));
+const selectedWork = ["eleven-b-site-sense", "luxehair", "carbreezy"]
+  .map((slug) => projects.find((project) => project.slug === slug));
 
 const last = selectedWork.length - 1;
 
@@ -108,8 +105,9 @@ export default function HomeWorkStrip() {
             <ul className="home-work-group">
               {selectedWork.map((item) => (
                 <li key={item.slug} className="home-work-card">
-                  <Link to={"/work/" + item.slug} aria-label={"View " + item.title + " case study"}>
-                    <img src={item.screenshot} width="720" height="450" alt="" loading="lazy" decoding="async" draggable={false} />
+                  <Link to={"/work/" + item.slug}>
+                    <img src={item.showcase.screenshot} width="720" height="450" alt={item.showcase.alt} loading="lazy" decoding="async" draggable={false} />
+                    <span className="sr-only">View case study</span>
                   </Link>
                 </li>
               ))}
@@ -127,7 +125,11 @@ export default function HomeWorkStrip() {
                   aria-controls="home-work-gallery"
                   onClick={() => select(index)}
                 >
-                  <img src={item.screenshot} width="80" height="45" alt="" loading="lazy" decoding="async" />
+                  <span
+                    className="home-work-thumbnail-preview"
+                    style={{ backgroundImage: "url(" + item.showcase.screenshot + ")" }}
+                    aria-hidden="true"
+                  />
                 </button>
               ))}
             </div>
