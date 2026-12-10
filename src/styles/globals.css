@@ -723,7 +723,7 @@ input:focus-visible, textarea:focus-visible { outline: none; border-bottom-width
 .home-story { margin: 0; }
 .home-story-window {
   position: relative;
-  height: clamp(8.75rem, 19vw, 17rem);
+  height: clamp(13.5rem, 30vw, 31rem);
   overflow: hidden;
   background: var(--tile);
 }
@@ -735,7 +735,7 @@ input:focus-visible, textarea:focus-visible { outline: none; border-bottom-width
   min-width: 0;
   height: 100%;
   object-fit: cover;
-  object-position: center 27%;
+  object-position: 53% 37%;
 }
 .home-story-arrow {
   position: absolute;
@@ -877,6 +877,35 @@ input:focus-visible, textarea:focus-visible { outline: none; border-bottom-width
 @media (prefers-reduced-motion: reduce) {
   .home-work-controls .home-work-play { display: none; }
 }
+.portfolio-labels { color: var(--grey-text); font-size: 0.82rem; line-height: 1.45; }
+.home-work-intro .portfolio-labels { margin-top: 0.45rem; }
+.home-work-secondary { margin-left: 0.85rem; }
+.home-work-thumbnails { flex-wrap: wrap; }
+.home-work-thumbnail-all { display: grid; place-items: center; background: var(--tile); }
+.home-work-all a {
+  display: grid;
+  min-height: 100%;
+  aspect-ratio: 2 / 1;
+  place-content: center;
+  grid-auto-flow: column;
+  gap: 0.5rem;
+  padding: 1rem;
+  font: 700 clamp(1.25rem, 2.8vw, 2.25rem)/1.1 var(--display);
+}
+.home-work-all a:hover { text-decoration: underline; }
+
+.worklist.worklist .work-portfolio-labeled > a { padding-bottom: 0.65rem !important; }
+.work-portfolio-notes {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  padding-bottom: clamp(2.5rem, 5vw, 4.5rem);
+}
+.worklist.worklist .work-secondary-link { display: inline-block !important; padding: 0 !important; border: 0; font-size: 0.9rem; }
+.worklist > .work-portfolio-labeled:last-child { border-bottom: 1px solid var(--grey); }
+.worklist > .work-portfolio-labeled:last-child > a { border-bottom: 0; }
+.work-portfolio-live { font-size: 0.95rem; white-space: nowrap; }
 
 .fix-rows { margin-top: 1rem; }
 .fix-row {

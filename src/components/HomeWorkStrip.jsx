@@ -1,12 +1,13 @@
 import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { projects } from "../lib/projects";
+import { selectedWork } from "../lib/portfolio";
+import PortfolioLabels from "./PortfolioLabels";
 
-const selectedWork = ["eleven-b-site-sense", "luxehair", "carbreezy"]
-  .map((slug) => projects.find((project) => project.slug === slug));
+const allWork = { slug: "all-work", title: "See all work" };
+const slides = [...selectedWork, allWork];
 
-const last = selectedWork.length - 1;
+const last = slides.length - 1;
 
 function scrollToProject(viewport, index, behavior) {
   const slide = viewport.querySelectorAll(".home-work-card")[index];
@@ -72,7 +73,7 @@ export default function HomeWorkStrip() {
     touchTimer.current = window.setTimeout(() => setTouching(false), 1800);
   }
 
-  const project = selectedWork[active];
+  const project = slides[active];
 
   return (
     <section className="wrap section home-section home-work-section" aria-labelledby="home-work-title" data-home-reveal>
@@ -87,10 +88,22 @@ export default function HomeWorkStrip() {
           <h2 id="home-work-title" className="display-m">Selected work</h2>
           <h3>{project.title}</h3>
           {project.demo && <span className="pill">Concept</span>}
-          <p className="muted">{project.result}</p>
-          <Link to={"/work/" + project.slug} className="link home-work-case-link">
-            View case study <span aria-hidden="true">→</span>
-          </Link>
+          {project.result && <p className="muted">{project.result}</p>}
+          <PortfolioLabels labels={project.labels} />
+          {project.external ? (
+            <a href={project.liveUrl} className="link home-work-case-link" target="_blank" rel="noopener noreferrer">
+              View live <span aria-hidden="true">↗</span>
+            </a>
+          ) : project !== allWork && (
+            <Link to={"/work/" + project.slug} className="link home-work-case-link">
+              View case study <span aria-hidden="true">→</span>
+            </Link>
+          )}
+          {project.secondDirection && (
+            <a href={project.secondDirection} className="link home-work-case-link home-work-secondary" target="_blank" rel="noopener noreferrer">
+              Second direction <span aria-hidden="true">↗</span>
+            </a>
+          )}
         </header>
         <div className="home-work-showcase">
           <div
@@ -105,17 +118,27 @@ export default function HomeWorkStrip() {
             <ul className="home-work-group">
               {selectedWork.map((item) => (
                 <li key={item.slug} className="home-work-card">
-                  <Link to={"/work/" + item.slug}>
-                    <img src={item.showcase.screenshot} width="720" height="450" alt={item.showcase.alt} loading="lazy" decoding="async" draggable={false} />
-                    <span className="sr-only">View case study</span>
-                  </Link>
+                  {item.external ? (
+                    <a href={item.liveUrl} target="_blank" rel="noopener noreferrer">
+                      <ProjectImage item={item} />
+                      <span className="sr-only">View live</span>
+                    </a>
+                  ) : (
+                    <Link to={"/work/" + item.slug}>
+                      <ProjectImage item={item} />
+                      <span className="sr-only">View case study</span>
+                    </Link>
+                  )}
                 </li>
               ))}
+              <li className="home-work-card home-work-all">
+                <Link to="/work">See all work <span aria-hidden="true">→</span></Link>
+              </li>
             </ul>
           </div>
           <div className="home-work-toolbar" role="group" aria-label="Selected work navigation">
             <div className="home-work-thumbnails">
-              {selectedWork.map((item, index) => (
+              {slides.map((item, index) => (
                 <button
                   key={item.slug}
                   type="button"
@@ -125,11 +148,15 @@ export default function HomeWorkStrip() {
                   aria-controls="home-work-gallery"
                   onClick={() => select(index)}
                 >
-                  <span
-                    className="home-work-thumbnail-preview"
-                    style={{ backgroundImage: "url(" + item.showcase.screenshot + ")" }}
-                    aria-hidden="true"
-                  />
+                  {item.showcase ? (
+                    <span
+                      className="home-work-thumbnail-preview"
+                      style={{ backgroundImage: "url(" + item.showcase.screenshot + ")" }}
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <span className="home-work-thumbnail-preview home-work-thumbnail-all" aria-hidden="true">→</span>
+                  )}
                 </button>
               ))}
             </div>
@@ -149,8 +176,11 @@ export default function HomeWorkStrip() {
           </div>
         </div>
       </div>
-      <Link to="/work" className="link see-all">See all work <span aria-hidden="true">→</span></Link>
     </section>
   );
 
+}
+
+function ProjectImage({ item }) {
+  return <img src={item.showcase.screenshot} width="720" height="450" alt={item.showcase.alt} loading="lazy" decoding="async" draggable={false} />;
 }

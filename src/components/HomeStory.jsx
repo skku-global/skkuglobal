@@ -1,11 +1,11 @@
 import { CalendarCheck, CalendarX, ChevronLeft, ChevronRight, MapPin, MessageCircle, Monitor, SearchX } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const scenes = [
   {
     label: "Before",
-    image: "business-before",
-    alt: "A business owner reviews messages and a missed call beside a paper order ledger.",
+    image: "online-challenge",
+    alt: "A fictional business owner looks concerned as he works through online orders at his laptop.",
     points: [
       [MessageCircle, "Orders lost in DMs"],
       [SearchX, "Hard to find on Google"],
@@ -14,8 +14,8 @@ const scenes = [
   },
   {
     label: "After",
-    image: "business-after",
-    alt: "The owner smiles beside a laptop showing a storefront, a booking calendar, an accepted payment, and a local search listing.",
+    image: "online-solution",
+    alt: "The same business owner smiles with relief as he uses his improved online setup.",
     points: [
       [Monitor, "Professional website"],
       [MapPin, "Found on Google"],
@@ -25,12 +25,55 @@ const scenes = [
 ];
 
 export default function HomeStory() {
+  const viewport = useRef(null);
   const [active, setActive] = useState(0);
+  const [hovered, setHovered] = useState(false);
+  const [touching, setTouching] = useState(false);
+  const [restart, setRestart] = useState(0);
   const last = scenes.length - 1;
 
+  useEffect(() => {
+    if (hovered || touching) return;
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let timer;
+    let visible = false;
+    function schedule() {
+      window.clearTimeout(timer);
+      if (!visible || reduced.matches || document.hidden) return;
+      timer = window.setTimeout(() => setActive((current) => (current + 1) % scenes.length), 5000);
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.intersectionRatio >= 0.35;
+      schedule();
+    }, { threshold: 0.35 });
+    observer.observe(viewport.current);
+    reduced.addEventListener("change", schedule);
+    document.addEventListener("visibilitychange", schedule);
+    return () => {
+      observer.disconnect();
+      reduced.removeEventListener("change", schedule);
+      document.removeEventListener("visibilitychange", schedule);
+      window.clearTimeout(timer);
+    };
+  }, [active, hovered, touching, restart]);
+
+  function choose(index) {
+    setActive(index);
+    setRestart((count) => count + 1);
+  }
+
   return (
-    <figure className="home-story" aria-label="Before and after improving a business online">
-      <div className="home-story-window">
+    <figure
+      className="home-story"
+      aria-label="Before and after improving a business online"
+      onPointerEnter={(event) => { if (event.pointerType === "mouse") setHovered(true); }}
+      onPointerLeave={(event) => { if (event.pointerType === "mouse") setHovered(false); }}
+      onTouchStart={() => setTouching(true)}
+      onTouchEnd={(event) => setTouching(event.touches.length > 0)}
+      onTouchCancel={() => setTouching(false)}
+    >
+      <div className="home-story-window" ref={viewport}>
         <div
           className="home-story-track"
           id="home-story-slides"
@@ -40,10 +83,10 @@ export default function HomeStory() {
             <img
               key={image}
               src={"/hero/" + image + ".webp"}
-              srcSet={"/hero/" + image + "-640.webp 640w, /hero/" + image + ".webp 1440w"}
-              sizes="100vw"
-              width="1440"
-              height="720"
+              srcSet={"/hero/" + image + "-900.webp 900w, /hero/" + image + ".webp 1920w"}
+              sizes="(max-width: 760px) 760px, 100vw"
+              width="1920"
+              height="685"
               alt={alt}
               aria-hidden={active !== index || undefined}
               loading="lazy"
@@ -57,7 +100,7 @@ export default function HomeStory() {
           aria-label="Previous scene"
           aria-controls="home-story-slides"
           disabled={active === 0}
-          onClick={() => setActive(active - 1)}
+          onClick={() => choose(active - 1)}
         >
           <ChevronLeft size={20} aria-hidden="true" />
         </button>
@@ -67,7 +110,7 @@ export default function HomeStory() {
           aria-label="Next scene"
           aria-controls="home-story-slides"
           disabled={active === last}
-          onClick={() => setActive(active + 1)}
+          onClick={() => choose(active + 1)}
         >
           <ChevronRight size={20} aria-hidden="true" />
         </button>
@@ -86,7 +129,7 @@ export default function HomeStory() {
               type="button"
               aria-controls="home-story-slides"
               aria-pressed={active === index}
-              onClick={() => setActive(index)}
+              onClick={() => choose(index)}
             >
               {label}
             </button>
